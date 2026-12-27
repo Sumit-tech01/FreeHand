@@ -44,6 +44,15 @@ def test_colours_and_attributes_are_kept_per_cell():
                      ["T", "rgb(1,2,3)", False, False], ["I", "rgb(1,2,3)", False, True]]
 
 
+@pytest.mark.parametrize("style", ["", "\x1b[31m", "\x1b[0m", "\x1b[1m", "\x1b[m"])
+def test_style_changes_preserve_pending_wrap_at_right_margin(style):
+    assert screen("abcdefgh12345678" + style + "Z", cols=16) == "abcdefgh12345678\nZ"
+
+
+def test_cursor_movement_still_cancels_pending_wrap_after_style_change():
+    assert screen("abcd\x1b[31m\x1b[2GZ", cols=4) == "aZcd"
+
+
 def test_combining_marks_stay_with_their_base_across_writes_and_at_the_margin():
     report = run(r"""['e\u0301!', 'é!', 'A\u0308!', 'Ä!', '漢\u0301!'].map(text => {
       const replies = [], s = new FreehandTerminal.Screen(3, 12, r => replies.push(r));
