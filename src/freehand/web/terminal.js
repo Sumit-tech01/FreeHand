@@ -187,7 +187,8 @@
       const args = raw.replace(/^[?>=!]/, "").split(";").map((v) => parseInt(v, 10));
       const n = (i = 0, d = 1) => (Number.isFinite(args[i]) && args[i] > 0 ? args[i] : d);
       const line = this.lines[this.y];
-      this.pendingWrap = false;
+      // A style change does not move the cursor or cancel the pending line wrap.
+      if (final !== "m") this.pendingWrap = false;
       switch (final) {
         case "A": this.y = Math.max(this.y < this.top ? 0 : this.top, this.y - n()); break;
         case "B": case "e": this.y = Math.min(this.y > this.bottom ? this.rows - 1 : this.bottom, this.y + n()); break;
